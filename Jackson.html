@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jackson Vieira | Psicólogo Clínico</title>
+    <!-- Fonte Google: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis de Cores e Estilos */
+        :root {
+            --primary-color: #2b4c7e; /* Azul sereno e profissional */
+            --secondary-color: #567b9c;
+            --bg-light: #f4f7f6;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --white: #ffffff;
+            --whatsapp-green: #25D366;
+        }
+
+        /* Reset Básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--text-dark);
+            background-color: var(--white);
+            line-height: 1.6;
+        }
+
+        /* Cabeçalho e Navegação */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 400;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Botões Globais */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1ebc5a;
+        }
+
+        /* Seções Globais */
+        section {
+            padding: 5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 3rem;
+        }
+
+        /* Hero Section (Início) */
+        #inicio {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100vh;
+            background-color: var(--bg-light);
+            padding-top: 80px; /* Compensar o menu fixo */
+            max-width: 100%;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 5%;
+        }
+
+        .hero-content h1 {
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* Sobre Mim */
+        #sobre {
+            display: flex;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .sobre-texto {
+            flex: 1;
+        }
+
+        .sobre-texto p {
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .crp-badge {
+            display: inline-block;
+            background: var(--bg-light);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-top: 1rem;
+        }
+
+        /* Especialidades (Cards) */
+        #especialidades {
+            background-color: var(--bg-light);
+            max-width: 100%;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Contato */
+        #contato {
+            text-align: center;
+        }
+
+        .contato-info {
+            margin: 2rem 0;
+            color: var(--text-light);
+        }
+
+        /* Rodapé */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--white);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Responsividade (Mobile) */
+        @media (max-width: 768px) {
+            #sobre {
+                flex-direction: column;
+                text-align: center;
+            }
+            .nav-links {
+                display: none; /* Em um site real, aqui entraria um menu hambúrguer */
+            }
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <nav>
+            <a href="#inicio" class="logo">Jackson Vieira</a>
+            <ul class="nav-links">
+                <li><a href="#inicio">Início</a></li>
+                <li><a href="#sobre">Sobre Mim</a></li>
+                <li><a href="#especialidades">Especialidades</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Início -->
+    <section id="inicio">
+        <div class="hero-content">
+            <h1>Um espaço seguro para o seu autoconhecimento</h1>
+            <p>Atendimento psicológico humanizado, focado em promover o seu bem-estar emocional e saúde mental.</p>
+            <a href="#contato" class="btn">Agendar uma Consulta</a>
+        </div>
+    </section>
+
+    <!-- Sobre Mim -->
+    <section id="sobre">
+        <div class="sobre-texto">
+            <h2 class="section-title" style="text-align: left;">Sobre Mim</h2>
+            <p>Olá, sou Jackson Vieira, psicólogo clínico dedicado a auxiliar pessoas a navegarem por seus desafios emocionais. Acredito que a terapia é uma jornada de colaboração e descoberta mútua.</p>
+            <p>Com experiência no atendimento de adolescentes e adultos, meu foco é criar um ambiente livre de julgamentos, onde você possa se expressar abertamente e desenvolver estratégias de enfrentamento saudáveis para lidar com a ansiedade, depressão e questões de relacionamento.</p>
+            <span class="crp-badge">CRP 04/XXXXX</span>
+        </div>
+        <!-- Espaço para foto do profissional -->
+        <div style="flex: 1; display: flex; justify-content: center;">
+            <div style="width: 300px; height: 300px; background-color: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-light);">
+                [Sua Foto Aqui]
+            </div>
+        </div>
+    </section>
+
+    <!-- Especialidades -->
+    <section id="especialidades">
+        <h2 class="section-title">Como posso te ajudar</h2>
+        <div class="cards-container">
+            
+            <div class="card">
+                <h3>Psicoterapia Individual</h3>
+                <p>Atendimento presencial e online focado no autoconhecimento, resolução de conflitos internos, manejo de ansiedade e depressão.</p>
+            </div>
+
+            <div class="card">
+                <h3>Terapia de Casal</h3>
+                <p>Mediação e apoio para parceiros que buscam melhorar a comunicação, alinhar expectativas e fortalecer o vínculo afetivo.</p>
+            </div>
+
+            <div class="card">
+                <h3>Orientação de Carreira</h3>
+                <p>Apoio psicológico para momentos de transição profissional, esgotamento (Burnout) e planejamento de novas rotas no mercado de trabalho.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Contato -->
+    <section id="contato">
+        <h2 class="section-title">Dê o primeiro passo</h2>
+        <p style="color: var(--text-light); max-width: 600px; margin: 0 auto;">
+            Os atendimentos são realizados com hora marcada. Para verificar a disponibilidade de agenda e valores, entre em contato através do WhatsApp.
+        </p>
+        
+        <div class="contato-info">
+            <p><strong>Atendimento Online e Presencial</strong></p>
+            <!-- Substituir pelo endereço real -->
+            <p>Bairro XYZ, Belo Horizonte - MG</p> 
+        </div>
+
+        <!-- O link 'wa.me' leva direto para o WhatsApp com uma mensagem pré-definida -->
+        <a href="https://wa.me/5531900000000?text=Olá,%20gostaria%20de%20informações%20sobre%20a%20terapia." target="_blank" class="btn btn-whatsapp">
+            Falar pelo WhatsApp
+        </a>
+    </section>
+
+    <!-- Rodapé -->
+    <footer>
+        <p>&copy; 2026 Jackson Vieira - Psicólogo Clínico. Todos os direitos reservados.</p>
+    </footer>
+
+</body>
+</html>
