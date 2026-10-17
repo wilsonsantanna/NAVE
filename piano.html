@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Content Security Policy (OWASP) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;">
+  <title>Consulta de Pianos por Sala - Escola de Música da UFMG</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Fonte Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🎹</span>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Acervo de Pianos — Escola de Música da UFMG</h1>
+          <p class="text-xs text-slate-300">Consulte o estado do instrumento, dicas de cuidado e a agenda de afinação por sala</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnPrintAllQr" type="button" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-lg transition shadow-sm flex items-center gap-2">
+          <span>🖨️</span> Gerar Todos os QR Codes para Impressão
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1 no-print">
+
+    <!-- Dicas Rápidas de Conservação -->
+    <details class="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900">
+      <summary class="font-semibold cursor-pointer flex items-center justify-between">
+        <span>💡 Boas práticas para cuidar do piano antes de tocar (clique para abrir)</span>
+        <span class="text-xs text-blue-600 font-normal">Recomendações técnicas</span>
+      </summary>
+      <ul class="mt-3 space-y-1.5 list-disc list-inside text-blue-800">
+        <li><strong>Lave as mãos antes de tocar:</strong> o teclado compartilhado acumula resíduos que desgastam o revestimento das teclas.</li>
+        <li><strong>Atenção às unhas:</strong> mantenha as unhas aparadas para evitar riscos e cavidades na superfície das teclas.</li>
+        <li><strong>Sem líquidos por perto:</strong> nunca apoie copos, garrafas ou xícaras sobre ou próximo ao piano.</li>
+        <li><strong>Cuidado com o interior do piano:</strong> não toque nas cordas com as mãos nuas (o suor oxida o metal) e nunca cole etiquetas adesivas ou passe giz nas cordas e abafadores.</li>
+      </ul>
+    </details>
+
+    <!-- Seletor de Salas -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Selecione o número da sala ou espaço</h2>
+          <p class="text-xs text-slate-500">Clique sobre uma sala para ver o resumo amigável e o QR Code do(s) piano(s)</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <input
+            type="text"
+            id="searchInput"
+            maxlength="40"
+            placeholder="Filtrar sala ou marca..."
+            class="w-full pl-3 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >
+        </div>
+      </div>
+
+      <!-- Grade de Botões das Salas -->
+      <div id="roomGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-2.5">
+        <!-- Preenchido via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Painel de Detalhes da Sala Selecionada -->
+    <section id="roomDetailSection" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 bg-slate-800 text-white p-4 rounded-xl">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Espaço Selecionado</span>
+          <h2 id="selectedRoomTitle" class="text-2xl font-bold"></h2>
+        </div>
+        <button id="btnRoomQr" type="button" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-4 py-2 rounded-lg transition flex items-center gap-2 self-start sm:self-auto">
+          <span>📱</span> QR Code desta Sala
+        </button>
+      </div>
+
+      <!-- Lista de Pianos da Sala -->
+      <div id="pianosContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Preenchido via JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de QR Code Individual -->
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center">
+      <h3 id="qrModalTitle" class="text-lg font-bold text-slate-900 mb-1"></h3>
+      <p id="qrModalSubtitle" class="text-xs text-slate-500 mb-4"></p>
+      
+      <div id="qrCanvasContainer" class="flex justify-center items-center bg-white p-4 border border-slate-200 rounded-xl mx-auto w-fit mb-4"></div>
+      
+      <p id="qrModalUrl" class="text-[11px] text-slate-400 break-all mb-5 font-mono bg-slate-50 p-2 rounded"></p>
+
+      <div class="flex gap-2 justify-center">
+        <button id="btnDownloadQr" type="button" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+          Baixar PNG
+        </button>
+        <button id="btnPrintSingleQr" type="button" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+          Imprimir Etiqueta
+        </button>
+        <button id="btnCloseModal" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área de Impressão de Etiquetas QR Code -->
+  <section id="printArea" class="hidden print-only p-6">
+    <div class="mb-4 border-b pb-2 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold">Etiquetas de QR Code — Pianos da Escola de Música da UFMG</h1>
+        <p class="text-xs text-slate-600">Aponte a câmera do celular para consultar a ficha amigável e a agenda de afinação da sala.</p>
+      </div>
+    </div>
+    <div id="printGrid" class="grid grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10 text-center text-xs text-slate-500 no-print">
+    Escola de Música da UFMG • Equipe Técnica de Afinação: Francisco Motta e Onezimo Fernandes (Neto)
+  </footer>
+
+  <script>
+    "use strict";
+
+    // Base de dados consolidada a partir do Parecer Técnico e da Agenda de Afinação (2026/2027)
+    const ROOMS_DATA = [
+      {
+        id: "auditorio",
+        numero: "Auditório",
+        nomeExibicao: "Auditório Principal e Anexo",
+        categoria: "Concertos e Eventos",
+        pianos: [
+          {
+            id: "fazioli-f228",
+            modelo: "Fazioli F228",
+            tipo: "Piano de Cauda de Alta Performance",
+            status: "otimo",
+            statusTexto: "Excelente Estado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Instrumento de altíssimo nível artístico recém-adquirido pela Escola. Já recebeu toda a preparação inicial recomendada diretamente pela fábrica italiana e está em condições plenas para concertos e gravações.",
+            problemasCuidados: "O piano não possui defeitos, mas o ambiente tem variações de umidade. Por isso, não se deve cobri-lo com capa pesada ou impermeável (que retém umidade dentro dele), preferindo-se deixá-lo respirar ou usar proteção leve (tipo TNT).",
+            proximasAfinacoes: ["06/06 a 12/06", "01/08 a 07/08", "29/08 a 04/09", "03/10 a 09/10", "31/10 a 06/11", "28/11 a 04/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "10/04 a 16/04", "08/05 a 14/05"]
+          },
+          {
+            id: "kawai-rx7",
+            modelo: "Kawai RX7",
+            tipo: "Piano de Cauda",
+            status: "atencao",
+            statusTexto: "Uso Intenso / Funcional",
+            frequencia: "Toda semana (48 afinações/ano)",
+            tecnico: "Francisco Motta (cobertura de férias: Neto)",
+            resumoAmigavel: "É o grande companheiro do dia a dia do Auditório, atendendo à maioria dos recitais, ensaios e eventos gerais da Escola. Recebe acompanhamento constante toda semana.",
+            problemasCuidados: "Devido ao uso muito frequente ao longo dos anos, seu mecanismo interno já apresenta desgaste natural acumulado e precisará futuramente de uma revisão geral para continuar respondendo com precisão.",
+            proximasAfinacoes: ["Atendimento semanal contínuo (de sábado a sábado) ao longo de todo o ano letivo."]
+          },
+          {
+            id: "steinway-b-selo",
+            modelo: "Steinway & Sons Modelo B (Hamburgo / 'do Selo' - Gaiola)",
+            tipo: "Piano de Cauda",
+            status: "otimo",
+            statusTexto: "Bom Estado Geral",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Adquirido há cerca de 15 anos, é um instrumento alemão notável e historicamente muito bem cuidado, localizado no anexo do auditório.",
+            problemasCuidados: "Funciona muito bem, mas, pelo tempo de serviço prestado à Escola, já é recomendada uma revisão técnica preventiva mais profunda para manter seu padrão original.",
+            proximasAfinacoes: ["06/06 a 12/06", "01/08 a 07/08", "29/08 a 04/09", "26/09 a 02/10", "24/10 a 30/10", "21/11 a 27/11", "02/01 a 08/01", "30/01 a 05/02", "27/02 a 05/03", "03/04 a 09/04", "01/05 a 07/05"]
+          }
+        ]
+      },
+      {
+        id: "04",
+        numero: "04",
+        nomeExibicao: "Sala 04",
+        categoria: "Sala Coletiva / Estudo Livre",
+        pianos: [
+          {
+            id: "fd-cs140-3",
+            modelo: "Fritz Dobbert CS140 (3)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Desgaste Elevado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano destinado às aulas coletivas e ao estudo livre de alunos, ensaios de grupos e atividades gerais da comunidade acadêmica.",
+            problemasCuidados: "Por ser um instrumento de livre acesso muito solicitado, apresenta desgaste mecânico acentuado e tem dificuldade para segurar a afinação por muito tempo após a visita do técnico.",
+            proximasAfinacoes: ["20/06 a 26/06", "18/07 a 24/07", "19/09 a 25/09", "17/10 a 23/10", "14/11 a 20/11", "12/12 a 18/12", "16/01 a 22/01", "13/02 a 19/02", "13/03 a 19/03", "10/04 a 16/04", "08/05 a 14/05"]
+          }
+        ]
+      },
+      {
+        id: "07",
+        numero: "07",
+        nomeExibicao: "Sala 07",
+        categoria: "Sala Coletiva / Estudo Livre",
+        pianos: [
+          {
+            id: "fd-cs140-5",
+            modelo: "Fritz Dobbert CS140 (5)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Desgaste Elevado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Instrumento voltado a aulas coletivas, ensaios e estudo diário livre dos estudantes da Escola de Música.",
+            problemasCuidados: "Sofre com desgaste intenso acumulado pelo uso contínuo e possui baixa estabilidade de afinação. Utilize com toque moderado e cuidado.",
+            proximasAfinacoes: ["30/05 a 05/06", "27/06 a 03/07", "25/07 a 31/07", "26/09 a 02/10", "31/10 a 06/11", "28/11 a 04/12", "02/01 a 08/01", "30/01 a 05/02", "20/03 a 26/03", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "09",
+        numero: "09",
+        nomeExibicao: "Sala 09",
+        categoria: "Sala Coletiva / Estudo Livre",
+        pianos: [
+          {
+            id: "fd-cs140-2",
+            modelo: "Fritz Dobbert CS140 (2)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Desgaste Elevado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano utilizado para aulas em grupo, estudo individual livre e atividades de extensão e ensaios.",
+            problemasCuidados: "Apresenta forte desgaste nas peças internas devido à alta rotatividade de usuários e perde a afinação rapidamente.",
+            proximasAfinacoes: ["13/06 a 19/06", "11/07 a 17/07", "12/09 a 18/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "03/04 a 09/04", "01/05 a 07/05"]
+          }
+        ]
+      },
+      {
+        id: "10",
+        numero: "10",
+        nomeExibicao: "Sala 10",
+        categoria: "Sala Coletiva / Estudo Livre",
+        pianos: [
+          {
+            id: "fd-cs140-4",
+            modelo: "Fritz Dobbert CS140 (4)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Desgaste Elevado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Instrumento de apoio às disciplinas coletivas e ao estudo livre dos alunos.",
+            problemasCuidados: "Encontra-se bastante desgastado pelo uso massivo e tem dificuldade estrutural para manter a afinação estável entre uma manutenção e outra.",
+            proximasAfinacoes: ["18/07 a 24/07", "15/08 a 21/08", "12/09 a 18/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "10/04 a 16/04", "08/05 a 14/05"]
+          }
+        ]
+      },
+      {
+        id: "13",
+        numero: "13",
+        nomeExibicao: "Sala 13 (Correpetição)",
+        categoria: "Correpetição e Ensaios",
+        pianos: [
+          {
+            id: "yamaha-gb1k",
+            modelo: "Yamaha GB1K",
+            tipo: "Piano de Cauda Compacto (1/4 de cauda)",
+            status: "atencao",
+            statusTexto: "Uso Intensíssimo",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Um piano compacto e muito valente! Ele atende diariamente ao trabalho intenso de três pianistas correpetidores com quase todos os alunos de bacharelado da Escola.",
+            problemasCuidados: "Por ser um modelo de entrada pequeno submetido a uma rotina pesada de trabalho profissional, opera no seu limite físico e exige carinho especial para prolongar sua vida útil.",
+            proximasAfinacoes: ["11/07 a 17/07", "15/08 a 21/08", "19/09 a 25/09", "17/10 a 23/10", "14/11 a 20/11", "12/12 a 18/12", "23/01 a 29/01", "20/02 a 26/02", "20/03 a 26/03", "24/04 a 30/04", "22/05 a 28/05"]
+          }
+        ]
+      },
+      {
+        id: "1018",
+        numero: "1018",
+        nomeExibicao: "Sala 1018",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "essenfelder-1018",
+            modelo: "Essenfelder (Anos 1970)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Muito Antigo / Limitado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Piano vertical fabricado na década de 1970 que permanece instalado na sala recebendo afinações mensais de rotina.",
+            problemasCuidados: "Devido à idade avançada e ao desgaste acumulado, seu estado atual é bastante limitado para suprir plenamente as exigências das aulas práticas.",
+            proximasAfinacoes: ["30/05 a 05/06", "22/08 a 28/08", "03/10 a 09/10", "31/10 a 06/11", "28/11 a 04/12", "19/12 a 25/12", "16/01 a 22/01", "13/02 a 19/02", "13/03 a 19/03", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "1020",
+        numero: "1020",
+        nomeExibicao: "Sala 1020",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "kawai-gx3-1",
+            modelo: "Kawai GX3 (1)",
+            tipo: "Piano de Meia-Cauda Profissional",
+            status: "otimo",
+            statusTexto: "Ótimo Estado (Seminovo)",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Excelente piano profissional de meia-cauda seminovo. Está muito bem conservado, com mecanismo e martelos praticamente sem marcas de desgaste.",
+            problemasCuidados: "Nenhum defeito registrado. Recomenda-se apenas manter os cuidados preventivos de higiene das mãos e controle de umidade na sala.",
+            proximasAfinacoes: ["11/07 a 17/07", "08/08 a 14/08", "05/09 a 11/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "16/01 a 22/01", "13/02 a 19/02", "27/03 a 02/04", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "1022",
+        numero: "1022",
+        nomeExibicao: "Sala 1022",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "kawai-gx3-2",
+            modelo: "Kawai GX3 (2)",
+            tipo: "Piano de Meia-Cauda Profissional",
+            status: "otimo",
+            statusTexto: "Ótimo Estado (Seminovo)",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Piano de meia-cauda profissional seminovo em excelente estado mecânico, apresentando baixíssimo desgaste nos martelos e componentes internos.",
+            problemasCuidados: "O instrumento funciona perfeitamente; a única observação é que ele tem porte grande para as dimensões físicas desta sala.",
+            proximasAfinacoes: ["25/07 a 31/07", "22/08 a 28/08", "26/09 a 02/10", "24/10 a 30/10", "21/11 a 27/11", "02/01 a 08/01", "30/01 a 05/02", "27/02 a 05/03", "03/04 a 09/04", "01/05 a 07/05", "29/05 a 04/06"]
+          }
+        ]
+      },
+      {
+        id: "1024",
+        numero: "1024",
+        nomeExibicao: "Sala 1024",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "kawai-gx3-3",
+            modelo: "Kawai GX3 (3)",
+            tipo: "Piano de Meia-Cauda Profissional",
+            status: "otimo",
+            statusTexto: "Bom Estado / Uso Constante",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano de meia-cauda profissional seminovo bastante requisitado nas atividades de ensino. Mantém ótimo desempenho para aulas e estudo.",
+            problemasCuidados: "Sem problemas graves; por ser muito utilizado, conta com acompanhamento mensal rigoroso de afinação.",
+            proximasAfinacoes: ["20/06 a 26/06", "18/07 a 24/07", "19/09 a 25/09", "17/10 a 23/10", "14/11 a 20/11", "12/12 a 18/12", "16/01 a 22/01", "13/02 a 19/02", "13/03 a 19/03", "10/04 a 16/04", "08/05 a 14/05"]
+          }
+        ]
+      },
+      {
+        id: "1028",
+        numero: "1028",
+        nomeExibicao: "Sala 1028",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "steinway-b-2",
+            modelo: "Steinway & Sons Modelo B (2) (Hamburgo, Anos 1970)",
+            tipo: "Piano de Cauda",
+            status: "atencao",
+            statusTexto: "Utilizável / Pede Restauração",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano clássico alemão da década de 1970 que segue atendendo às aulas da sala com sonoridade tradicional.",
+            problemasCuidados: "Pela idade avançada, já apresenta desgaste natural importante e precisará passar por um serviço profundo de restauração.",
+            proximasAfinacoes: ["13/06 a 19/06", "11/07 a 17/07", "12/09 a 18/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "03/04 a 09/04", "01/05 a 07/05"]
+          },
+          {
+            id: "mason-2",
+            modelo: "Mason & Hamlin (2)",
+            tipo: "Piano Vertical",
+            status: "atencao",
+            statusTexto: "Em Acompanhamento / Garantia",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical recém-adquirido que compõe o conjunto de instrumentos da sala.",
+            problemasCuidados: "Chegou de fábrica com pendências de acabamento e regulagem. Recebeu intervenção técnica enviada pelo fornecedor para viabilizar o uso e segue em processo de avaliação contratual.",
+            proximasAfinacoes: ["06/06 a 12/06", "04/07 a 10/07", "05/09 a 11/09", "03/10 a 09/10", "21/11 a 27/11", "19/12 a 25/12", "23/01 a 29/01", "20/02 a 26/02", "27/03 a 02/04", "24/04 a 30/04", "22/05 a 28/05"]
+          },
+          {
+            id: "yamaha-u1j-1028",
+            modelo: "Yamaha U1J",
+            tipo: "Piano Vertical (Segundo Piano)",
+            status: "otimo",
+            statusTexto: "Conservado",
+            frequencia: "Conforme demanda / Apoio da sala",
+            tecnico: "Equipe Técnica",
+            resumoAmigavel: "Piano vertical de entrada fabricado na Indonésia. Ficou preservado por vários anos na antiga sala da Congregação e foi destinado como segundo piano de apoio.",
+            problemasCuidados: "Instrumento íntegro e bem conservado.",
+            proximasAfinacoes: ["Integrado à rotina de manutenção da sala."]
+          }
+        ]
+      },
+      {
+        id: "1032",
+        numero: "1032",
+        nomeExibicao: "Sala 1032",
+        categoria: "Sala de Aula Individual (Profa. Laura)",
+        pianos: [
+          {
+            id: "steinway-ny",
+            modelo: "Steinway & Sons Modelo B (Nova York)",
+            tipo: "Piano de Cauda",
+            status: "atencao",
+            statusTexto: "Pendências de Garantia",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Piano norte-americano recém-adquirido alocado para atividades de ensino superior na sala 1032.",
+            problemasCuidados: "Apesar de novo, apresentou desde a entrega limitações de sonoridade, regulagem fina e funcionamento dos abafadores, além de pequenas avarias iniciais não reparadas pelo representante. Está aguardando providências dentro da garantia de 10 anos do fabricante.",
+            proximasAfinacoes: ["30/05 a 05/06", "08/08 a 14/08", "05/09 a 11/09", "17/10 a 23/10", "14/11 a 20/11", "12/12 a 18/12", "23/01 a 29/01", "20/02 a 26/02", "20/03 a 26/03", "24/04 a 30/04", "22/05 a 28/05"]
+          },
+          {
+            id: "yamaha-u1-2",
+            modelo: "Yamaha U1 (2)",
+            tipo: "Piano Vertical",
+            status: "otimo",
+            statusTexto: "Em Operação Regular",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Segundo piano alocado na sala 1032 na agenda de manutenção mensal.",
+            problemasCuidados: "Atendido mensalmente conforme o cronograma oficial dos técnicos.",
+            proximasAfinacoes: ["18/07 a 24/07", "15/08 a 21/08", "12/09 a 18/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "16/01 a 22/01", "13/02 a 19/02", "13/03 a 19/03", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "1033",
+        numero: "1033",
+        nomeExibicao: "Sala 1033",
+        categoria: "Sala de Aula Individual (Profa. Mirian)",
+        pianos: [
+          {
+            id: "bechstein-a228",
+            modelo: "Bechstein Academy A228",
+            tipo: "Piano de Cauda",
+            status: "otimo",
+            statusTexto: "Excelente Estado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano alemão recém-adquirido, requintado, estável e duradouro. Considerado uma compra muito acertada para o acervo da Escola.",
+            problemasCuidados: "Nenhum defeito técnico no instrumento. Requer apenas conservação cuidadosa e proteção contra variações bruscas de umidade.",
+            proximasAfinacoes: ["06/06 a 12/06", "18/07 a 24/07", "19/09 a 25/09", "17/10 a 23/10", "14/11 a 20/11", "12/12 a 18/12", "16/01 a 22/01", "13/02 a 19/02", "13/03 a 19/03", "10/04 a 16/04", "08/05 a 14/05"]
+          },
+          {
+            id: "fd-cs140-1",
+            modelo: "Fritz Dobbert CS140 (1)",
+            tipo: "Piano Vertical",
+            status: "atencao",
+            statusTexto: "Desgaste de Uso",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical registrado na escala de afinação da sala 1033.",
+            problemasCuidados: "Assim como os demais exemplares deste modelo na Escola, apresenta desgaste considerável e menor sustentação de afinação.",
+            proximasAfinacoes: ["30/05 a 05/06", "11/07 a 17/07", "12/09 a 18/09", "10/10 a 16/10", "07/11 a 13/11", "05/12 a 11/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "03/04 a 09/04", "01/05 a 07/05"]
+          }
+        ]
+      },
+      {
+        id: "1034",
+        numero: "1034",
+        nomeExibicao: "Sala 1034",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "steinway-b-3",
+            modelo: "Steinway & Sons Modelo B (3) (Hamburgo, Anos 1970)",
+            tipo: "Piano de Cauda",
+            status: "atencao",
+            statusTexto: "Utilizável / Pede Restauração",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano alemão da década de 1970 ainda em condições de uso para as aulas da sala.",
+            problemasCuidados: "Acumula desgaste natural de décadas de uso e necessita de serviços profundos de restauração para recuperar sua plenitude.",
+            proximasAfinacoes: ["06/06 a 12/06", "04/07 a 10/07", "05/09 a 11/09", "03/10 a 09/10", "21/11 a 27/11", "19/12 a 25/12", "23/01 a 29/01", "20/02 a 26/02", "27/03 a 02/04", "24/04 a 30/04", "22/05 a 28/05"]
+          },
+          {
+            id: "mason-1",
+            modelo: "Mason & Hamlin (1)",
+            tipo: "Piano Vertical",
+            status: "critico",
+            statusTexto: "Restrição / Em Negociação",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical recém-adquirido listado na sala 1034.",
+            problemasCuidados: "Chegou com falhas graves de fabricação/funcionamento. A recomendação técnica foi de não utilizá-lo enquanto avança o processo de devolução ou repactuação com o fornecedor.",
+            proximasAfinacoes: ["30/05 a 05/06", "27/06 a 03/07", "25/07 a 31/07", "26/09 a 02/10", "31/10 a 06/11", "28/11 a 04/12", "02/01 a 08/01", "30/01 a 05/02", "20/03 a 26/03", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "1037",
+        numero: "1037",
+        nomeExibicao: "Sala 1037",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "steinway-b-1",
+            modelo: "Steinway & Sons Modelo B (1) (Hamburgo, Anos 1970)",
+            tipo: "Piano de Cauda",
+            status: "critico",
+            statusTexto: "Inviável no Momento",
+            frequencia: "1 vez por mês na escala (11/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Piano histórico dos anos 1970 pertencente à sala 1037.",
+            problemasCuidados: "Sofreu severa deterioração climática e mecânica ao longo dos anos: não sustenta mais a tensão das cordas e possui peças soltas no mecanismo, sendo considerado tecnicamente inviável sem restauração completa.",
+            proximasAfinacoes: ["25/07 a 31/07", "22/08 a 28/08", "19/09 a 25/09", "24/10 a 30/10", "21/11 a 27/11", "19/12 a 25/12", "30/01 a 05/02", "27/02 a 05/03", "27/03 a 02/04", "01/05 a 07/05", "29/05 a 04/06"]
+          },
+          {
+            id: "yamaha-u1-1",
+            modelo: "Yamaha U1 (1)",
+            tipo: "Piano Vertical",
+            status: "atencao",
+            statusTexto: "Aguardando Recall do Teclado",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Francisco Motta",
+            resumoAmigavel: "Piano vertical antigo que serviu por muitos anos à sala 3003 e hoje atende à sala 1037.",
+            problemasCuidados: "Apresenta mecanismo desgastado pelo tempo e descolamento no revestimento das teclas, mas já teve recall gratuito aprovado junto à Yamaha para renovar o teclado em breve.",
+            proximasAfinacoes: ["06/06 a 12/06", "01/08 a 07/08", "29/08 a 04/09", "03/10 a 09/10", "31/10 a 06/11", "28/11 a 04/12", "09/01 a 15/01", "06/02 a 12/02", "06/03 a 12/03", "10/04 a 16/04", "08/05 a 14/05"]
+          }
+        ]
+      },
+      {
+        id: "1039",
+        numero: "1039",
+        nomeExibicao: "Sala 1039",
+        categoria: "Sala de Aula Individual",
+        pianos: [
+          {
+            id: "kawai-gx3-4",
+            modelo: "Kawai GX3 (4)",
+            tipo: "Piano de Meia-Cauda Profissional",
+            status: "atencao",
+            statusTexto: "Sensível à Umidade da Sala",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano de meia-cauda profissional seminovo, com pouquíssimo desgaste de uso nas peças e martelos.",
+            problemasCuidados: "A sala 1039 apresenta níveis altíssimos de umidade, principalmente nos meses chuvosos de verão, o que gera atrito interno e pode fazer com que algumas teclas fiquem pesadas ou travem temporariamente.",
+            proximasAfinacoes: ["30/05 a 05/06", "27/06 a 03/07", "25/07 a 31/07", "26/09 a 02/10", "31/10 a 06/11", "28/11 a 04/12", "02/01 a 08/01", "30/01 a 05/02", "20/03 a 26/03", "17/04 a 23/04", "15/05 a 21/05"]
+          }
+        ]
+      },
+      {
+        id: "2029",
+        numero: "2029",
+        nomeExibicao: "Sala 2029",
+        categoria: "Sala de Aula",
+        pianos: [
+          {
+            id: "yamaha-c108-1",
+            modelo: "Yamaha C108 (1)",
+            tipo: "Piano Vertical Compacto",
+            status: "otimo",
+            statusTexto: "Estado Razoável / Funcional",
+            frequencia: "3 vezes por ano",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical que serviu durante anos às salas coletivas e hoje encontra-se em bom estado relativo de funcionamento.",
+            problemasCuidados: "Sem defeitos graves registrados; recebe afinação quadrimestral.",
+            proximasAfinacoes: ["11/07 a 17/07", "14/11 a 20/11", "27/02 a 05/03"]
+          }
+        ]
+      },
+      {
+        id: "3003",
+        numero: "3003",
+        nomeExibicao: "Sala 3003",
+        categoria: "Sala Coletiva / Livre Utilização",
+        pianos: [
+          {
+            id: "bluthner-3003",
+            modelo: "Blüthner",
+            tipo: "Piano de Cauda Antigo",
+            status: "atencao",
+            statusTexto: "Antigo / 1 Nota Muda",
+            frequencia: "1 vez por mês (11 afinações/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Um piano de cauda histórico que, apesar da idade avançada, continua servindo com heroísmo às aulas, ensaios e atividades da sala 3003.",
+            problemasCuidados: "Atualmente está sem uma corda grave (um bordão ausente), o que deixa uma nota específica muda, além do desgaste natural da idade.",
+            proximasAfinacoes: ["06/06 a 12/06", "04/07 a 10/07", "05/09 a 11/09", "03/10 a 09/10", "21/11 a 27/11", "19/12 a 25/12", "23/01 a 29/01", "20/02 a 26/02", "27/03 a 02/04", "24/04 a 30/04", "22/05 a 28/05"]
+          }
+        ]
+      },
+      {
+        id: "iara",
+        numero: "Iara",
+        nomeExibicao: "Sala Iara",
+        categoria: "Sala de Aula",
+        pianos: [
+          {
+            id: "yamaha-c108-2",
+            modelo: "Yamaha C108 (2)",
+            tipo: "Piano Vertical Compacto",
+            status: "otimo",
+            statusTexto: "Estado Razoável / Funcional",
+            frequencia: "3 vezes por ano",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical resistente que já atendeu às salas coletivas e hoje cumpre bem seu papel nas atividades da sala.",
+            problemasCuidados: "Sem ocorrências críticas registradas.",
+            proximasAfinacoes: ["21/11 a 27/11", "27/02 a 05/03", "29/05 a 04/06"]
+          }
+        ]
+      },
+      {
+        id: "conservatorio",
+        numero: "Conservatório",
+        nomeExibicao: "Conservatório UFMG (Ars Nova)",
+        categoria: "Espaço Externo / Coral",
+        pianos: [
+          {
+            id: "yamaha-u1-arsnova",
+            modelo: "Yamaha U1 (Ars Nova)",
+            tipo: "Piano Vertical",
+            status: "otimo",
+            statusTexto: "Atendimento Programado",
+            frequencia: "3 vezes por ano",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Piano vertical utilizado pelo coro Ars Nova no Conservatório UFMG.",
+            problemasCuidados: "Atendido periodicamente conforme a escala anual dos técnicos.",
+            proximasAfinacoes: ["13/06 a 19/06", "31/10 a 06/11", "27/02 a 05/03"]
+          }
+        ]
+      },
+      {
+        id: "cmi",
+        numero: "CMI",
+        nomeExibicao: "CMI (Centro de Musicalização Infantil)",
+        categoria: "Musicalização Infantil (6 Pianos)",
+        pianos: [
+          {
+            id: "cmi-acervo",
+            modelo: "2x Yamaha C108 e outros 4 pianos (CMI 1 a 6)",
+            tipo: "Pianos Verticais",
+            status: "atencao",
+            statusTexto: "Antigos / Uso Infantil",
+            frequencia: "2 vezes por ano por piano (12 serviços/ano)",
+            tecnico: "Onezimo Fernandes (Neto)",
+            resumoAmigavel: "Conjunto de seis pianos que atendem às aulas do Centro de Musicalização Infantil.",
+            problemasCuidados: "A maioria dos instrumentos é bastante antiga e apresenta limitações mecânicas naturais pelo tempo de uso, recebendo duas rodadas de afinação por ano.",
+            proximasAfinacoes: [
+              "CMI (1): 24/10 a 30/10 e 29/05 a 04/06",
+              "CMI (2): 24/10 a 30/10 e 08/05 a 14/05",
+              "CMI (3): 24/10 a 30/10 e 15/05 a 21/05",
+              "CMI (4): 25/07 a 31/07 e 13/03 a 19/03",
+              "CMI (5): 05/09 a 11/09 e 20/03 a 26/03",
+              "CMI (6): 12/09 a 18/09 e 27/03 a 02/04"
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Estado da aplicação
+    let activeRoomId = null;
+
+    // Utilitário seguro de criação de elementos DOM (Prevenção de XSS - OWASP)
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    // Constrói URL segura para o QR Code apontando para a sala
+    function getRoomShareUrl(roomId) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("sala", roomId);
+      return url.toString();
+    }
+
+    // Estilo do badge conforme status
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case "otimo":
+          return "bg-emerald-100 text-emerald-800 border-emerald-300";
+        case "atencao":
+          return "bg-amber-100 text-amber-800 border-amber-300";
+        case "critico":
+          return "bg-rose-100 text-rose-800 border-rose-300";
+        default:
+          return "bg-slate-100 text-slate-800 border-slate-300";
+      }
+    }
+
+    // Renderiza os botões de seleção de sala
+    function renderRoomButtons(filterText = "") {
+      const grid = document.getElementById("roomGrid");
+      grid.replaceChildren();
+
+      const normalizedFilter = filterText.trim().toLowerCase();
+
+      ROOMS_DATA.forEach((room) => {
+        const matchRoom = room.numero.toLowerCase().includes(normalizedFilter) ||
+                          room.nomeExibicao.toLowerCase().includes(normalizedFilter) ||
+                          room.pianos.some(p => p.modelo.toLowerCase().includes(normalizedFilter));
+
+        if (!matchRoom) return;
+
+        const isSelected = room.id === activeRoomId;
+        const baseCls = "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition cursor-pointer select-none ";
+        const stateCls = isSelected
+          ? "bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-amber-400"
+          : "bg-slate-50 hover:bg-amber-50 text-slate-800 border-slate-200 hover:border-amber-300";
+
+        const btn = createEl("button", baseCls + stateCls);
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+        const numSpan = createEl("span", "text-sm font-bold", room.numero);
+        const countSpan = createEl(
+          "span",
+          isSelected ? "text-[10px] text-amber-300 mt-0.5" : "text-[10px] text-slate-500 mt-0.5",
+          room.pianos.length === 1 ? "1 piano" : `${room.pianos.length} pianos`
+        );
+
+        btn.appendChild(numSpan);
+        btn.appendChild(countSpan);
+
+        btn.addEventListener("click", () => selectRoom(room.id, true));
+        grid.appendChild(btn);
+      });
+    }
+
+    // Seleciona uma sala e exibe seus pianos
+    function selectRoom(roomId, updateHistory = false) {
+      // Validação estrita contra Allowlist (OWASP)
+      const room = ROOMS_DATA.find((r) => r.id === roomId);
+      if (!room) return;
+
+      activeRoomId = room.id;
+      renderRoomButtons(document.getElementById("searchInput").value);
+
+      if (updateHistory && window.history && window.history.replaceState) {
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set("sala", room.id);
+        window.history.replaceState({}, "", newUrl.toString());
+      }
+
+      const section = document.getElementById("roomDetailSection");
+      section.classList.remove("hidden");
+
+      document.getElementById("selectedRoomTitle").textContent = `${room.nomeExibicao} — ${room.categoria}`;
+
+      const btnRoomQr = document.getElementById("btnRoomQr");
+      btnRoomQr.onclick = () => openQrModal(room.nomeExibicao, "Acesso direto a todos os pianos desta sala", getRoomShareUrl(room.id));
+
+      const container = document.getElementById("pianosContainer");
+      container.replaceChildren();
+
+      room.pianos.forEach((piano) => {
+        const card = createEl("article", "bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between");
+
+        const topDiv = createEl("div");
+
+        // Cabeçalho do Card
+        const headerRow = createEl("div", "flex items-start justify-between gap-2 mb-3");
+        const titleWrap = createEl("div");
+        const modelTitle = createEl("h3", "text-lg font-bold text-slate-900", piano.modelo);
+        const typeSub = createEl("p", "text-xs text-slate-500", piano.tipo);
+        titleWrap.appendChild(modelTitle);
+        titleWrap.appendChild(typeSub);
+
+        const badge = createEl(
+          "span",
+          `text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${getStatusBadgeClasses(piano.status)}`,
+          piano.statusTexto
+        );
+
+        headerRow.appendChild(titleWrap);
+        headerRow.appendChild(badge);
+        topDiv.appendChild(headerRow);
+
+        // Box de Frequência de Afinação
+        const freqBox = createEl("div", "bg-amber-50/80 border border-amber-200 rounded-lg p-3 mb-4");
+        const freqTitle = createEl("p", "text-xs font-semibold text-amber-900 uppercase tracking-wide mb-1", "🔧 Frequência de Afinação");
+        const freqValue = createEl("p", "text-sm font-bold text-slate-900", piano.frequencia);
+        const tecValue = createEl("p", "text-xs text-slate-600 mt-0.5", `Técnico responsável na escala: ${piano.tecnico}`);
+        freqBox.appendChild(freqTitle);
+        freqBox.appendChild(freqValue);
+        freqBox.appendChild(tecValue);
+        topDiv.appendChild(freqBox);
+
+        // Resumo Amigável
+        const resumoWrap = createEl("div", "mb-4");
+        const resumoLabel = createEl("h4", "text-xs font-bold uppercase tracking-wider text-slate-500 mb-1", "Sobre este piano");
+        const resumoText = createEl("p", "text-sm text-slate-700 leading-relaxed", piano.resumoAmigavel);
+        resumoWrap.appendChild(resumoLabel);
+        resumoWrap.appendChild(resumoText);
+        topDiv.appendChild(resumoWrap);
+
+        // Problemas / Observações Registradas
+        const probBox = createEl(
+          "div",
+          piano.status === "critico"
+            ? "bg-rose-50 border border-rose-200 rounded-lg p-3.5 mb-4"
+            : "bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-4"
+        );
+        const probLabel = createEl(
+          "h4",
+          piano.status === "critico"
+            ? "text-xs font-bold uppercase tracking-wider text-rose-800 mb-1"
+            : "text-xs font-bold uppercase tracking-wider text-slate-700 mb-1",
+          "⚠️ Observações e Pontos de Atenção"
+        );
+        const probText = createEl(
+          "p",
+          piano.status === "critico" ? "text-sm text-rose-900 leading-relaxed" : "text-sm text-slate-700 leading-relaxed",
+          piano.problemasCuidados
+        );
+        probBox.appendChild(probLabel);
+        probBox.appendChild(probText);
+        topDiv.appendChild(probBox);
+
+        // Datas previstas na agenda 2026/2027
+        const schedDetails = createEl("details", "mb-4 text-xs border-t border-slate-100 pt-3");
+        const schedSummary = createEl("summary", "font-semibold text-slate-600 cursor-pointer hover:text-slate-900", "📅 Ver semanas de afinação previstas (2026/2027)");
+        const schedList = createEl("div", "mt-2 flex flex-wrap gap-1.5");
+        piano.proximasAfinacoes.forEach((dt) => {
+          const pill = createEl("span", "bg-slate-100 text-slate-700 px-2 py-1 rounded font-mono text-[11px]", dt);
+          schedList.appendChild(pill);
+        });
+        schedDetails.appendChild(schedSummary);
+        schedDetails.appendChild(schedList);
+        topDiv.appendChild(schedDetails);
+
+        card.appendChild(topDiv);
+
+        // Rodapé do Card com botão de QR Code do Piano
+        const footerDiv = createEl("div", "pt-3 border-t border-slate-100 flex justify-end");
+        const qrBtn = createEl(
+          "button",
+          "bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5",
+          "📱 Gerar QR Code deste Piano"
+        );
+        qrBtn.type = "button";
+        qrBtn.addEventListener("click", () => {
+          openQrModal(
+            `${piano.modelo} (${room.nomeExibicao})`,
+            `Afinação: ${piano.frequencia}`,
+            getRoomShareUrl(room.id)
+          );
+        });
+
+        footerDiv.appendChild(qrBtn);
+        card.appendChild(footerDiv);
+
+        container.appendChild(card);
+      });
+    }
+
+    // Abre o Modal com o QR Code gerado
+    function openQrModal(title, subtitle, url) {
+      const modal = document.getElementById("qrModal");
+      document.getElementById("qrModalTitle").textContent = title;
+      document.getElementById("qrModalSubtitle").textContent = subtitle;
+      document.getElementById("qrModalUrl").textContent = url;
+
+      const qrContainer = document.getElementById("qrCanvasContainer");
+      qrContainer.replaceChildren();
+
+      new QRCode(qrContainer, {
+        text: url,
+        width: 180,
+        height: 180,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      // Configurar impressão individual
+      document.getElementById("btnPrintSingleQr").onclick = () => {
+        renderPrintCards([{ title, subtitle, url }]);
+        window.print();
+      };
+
+      // Configurar download do PNG
+      document.getElementById("btnDownloadQr").onclick = () => {
+        const canvas = qrContainer.querySelector("canvas");
+        if (!canvas) return;
+        const link = document.createElement("a");
+        const safeName = title.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+        link.download = `qrcode_${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      };
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    // Gera os cartões de QR Code na área de impressão
+    function renderPrintCards(items) {
+      const printGrid = document.getElementById("printGrid");
+      printGrid.replaceChildren();
+
+      items.forEach((item) => {
+        const box = createEl("div", "border border-slate-400 rounded-xl p-4 flex flex-col items-center text-center break-inside-avoid");
+        const inst = createEl("span", "text-[10px] font-bold uppercase tracking-wider text-slate-500", "Escola de Música da UFMG");
+        const titleEl = createEl("h4", "text-sm font-bold text-slate-900 mt-0.5", item.title);
+        const subEl = createEl("p", "text-[11px] text-slate-600 mb-2", item.subtitle);
+        const qrHolder = createEl("div", "my-2");
+
+        box.appendChild(inst);
+        box.appendChild(titleEl);
+        box.appendChild(subEl);
+        box.appendChild(qrHolder);
+
+        const hint = createEl("p", "text-[10px] text-slate-500 mt-1", "Escaneie para ver o resumo e a agenda de afinação");
+        box.appendChild(hint);
+
+        printGrid.appendChild(box);
+
+        new QRCode(qrHolder, {
+          text: item.url,
+          width: 120,
+          height: 120,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+    }
+
+    // Inicialização segura e leitura do parâmetro ?sala=
+    window.addEventListener("DOMContentLoaded", () => {
+      renderRoomButtons();
+
+      // Filtro de busca em tempo real
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        renderRoomButtons(e.target.value);
+      });
+
+      // Fechar modal
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        const modal = document.getElementById("qrModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+
+      // Botão para imprimir todos os QR Codes de uma vez
+      document.getElementById("btnPrintAllQr").addEventListener("click", () => {
+        const allItems = [];
+        ROOMS_DATA.forEach((room) => {
+          room.pianos.forEach((piano) => {
+            allItems.push({
+              title: `${room.nomeExibicao} — ${piano.modelo}`,
+              subtitle: `Afinação: ${piano.frequencia}`,
+              url: getRoomShareUrl(room.id)
+            });
+          });
+        });
+        renderPrintCards(allItems);
+        setTimeout(() => window.print(), 300);
+      });
+
+      // Verifica se a página foi aberta via QR Code (?sala=XXX)
+      const params = new URLSearchParams(window.location.search);
+      const rawSalaParam = params.get("sala");
+
+      if (rawSalaParam) {
+        const cleanSala = rawSalaParam.trim().toLowerCase();
+        const foundRoom = ROOMS_DATA.find(
+          (r) => r.id.toLowerCase() === cleanSala || r.numero.toLowerCase() === cleanSala
+        );
+        if (foundRoom) {
+          selectRoom(foundRoom.id, false);
+          return;
+        }
+      }
+
+      // Seleciona o Auditório por padrão na primeira visita
+      selectRoom("auditorio", false);
+    });
+  </script>
+</body>
+</html>
